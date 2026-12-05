@@ -164,5 +164,5 @@ test('WhatsApp numbers and messages', () => {
 test('assets/engagement.ics matches config.js (run npm run ics after changing the event)', () => {
   const strip = (t) => t.replace(/DTSTAMP:\S+/, '');
   const onDisk = readFileSync(new URL('../assets/engagement.ics', import.meta.url), 'utf8');
-  assert.equal(strip(onDisk), strip(configIcs(config, { url: 'https://khaledmohamedagwa1.github.io/Identity/invitation/' })));
+  assert.equal(strip(onDisk), strip(configIcs(config, { url: 'https://khaled-basmala-letter.netlify.app/' })));
 });

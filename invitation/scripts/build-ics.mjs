@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import config from '../config.js';
 import { configIcs } from '../js/lib/calendar.js';
 
-export const SITE_URL = 'https://khaledmohamedagwa1.github.io/Identity/invitation/';
+export const SITE_URL = 'https://khaled-basmala-letter.netlify.app/';
 const ics = configIcs(config, { url: SITE_URL });
 if (!ics) {
   console.error('config.js has no event.start: nothing to write');

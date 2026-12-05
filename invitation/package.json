@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node tests/serve.mjs 8080",
     "ics": "node scripts/build-ics.mjs",
+    "deploy": "bash scripts/deploy-netlify.sh",
     "test": "node --test tests/unit.test.mjs",
     "test:e2e": "node --test tests/journey.e2e.mjs"
   },

@@ -63,6 +63,11 @@ npm install && npm run test:e2e   # full guest journey in Chromium (phone + desk
 
 ## Deploy
 
+Live at **https://khaled-basmala-letter.netlify.app** (Netlify). To publish changes:
+`NETLIFY_AUTH_TOKEN=<token> npm run deploy`. The couple's sending page is `/send.html`.
+
+Other static hosts work too:
+
 Upload the folder as-is to any static host (GitHub Pages, Netlify, Cloudflare Pages, Vercel). Exclude `tests/`,
 `backend/` and `node_modules/` if you like. Serve over HTTPS.
 

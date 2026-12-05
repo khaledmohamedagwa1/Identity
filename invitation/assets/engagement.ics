@@ -5,7 +5,7 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2026-12-26-engagement@secret-letter
-DTSTAMP:20261205T230132Z
+DTSTAMP:20261205T231246Z
 DTSTART;VALUE=DATE:20261226
 DTEND;VALUE=DATE:20261227
 SUMMARY:حفل خطوبة: خالد و بسملة
@@ -16,7 +16,7 @@ DESCRIPTION:نتشرّف بدعوتكم لمشاركتنا فرحة خطو
  9%8A%D8%8C%20%D8%B1%D8%A3%D8%B3%20%D8%A7%D9%84%D8%A8%D8%B1%D8%8C%20%D8%AF%
  D9%85%D9%8A%D8%A7%D8%B7
 LOCATION:قاعة سيليا، الجربي، رأس البر، دمياط
-URL:https://khaledmohamedagwa1.github.io/Identity/invitation/
+URL:https://khaled-basmala-letter.netlify.app/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:حفل خطوبة: خالد و بسملة
