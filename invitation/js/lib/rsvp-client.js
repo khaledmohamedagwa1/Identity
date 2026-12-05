@@ -107,6 +107,10 @@ export async function submitRsvp(rsvp, payload, { fetchImpl = globalThis.fetch, 
     body = null;
   }
 
+  if (/activat/i.test(body?.message ?? '')) {
+    // FormSubmit: the receiving email has not confirmed its activation link yet.
+    throw new RsvpError('استقبال الردود لم يُفعَّل بعد. حاول مرة أخرى لاحقًا.', { cause: new Error(body.message) });
+  }
   if (!response.ok || body?.ok === false || body?.success === false || body?.success === 'false') {
     throw new RsvpError('لم يصل ردّك بسبب خطأ في الخادم. حاول مرة أخرى بعد قليل.', {
       cause: new Error(`HTTP ${response.status}: ${JSON.stringify(body)}`),

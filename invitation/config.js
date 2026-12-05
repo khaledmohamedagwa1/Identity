@@ -109,8 +109,8 @@ export default {
      *   webhook            → any HTTPS endpoint that accepts a JSON POST and answers 2xx
      * Until an endpoint is set, the form explains that replies are not open yet. Nothing is faked.
      */
-    provider: '',
-    endpoint: '',
+    provider: 'formsubmit',
+    endpoint: 'https://formsubmit.co/ajax/khaledagwa88@gmail.com',
     /** Optional last day to reply, ISO date 'YYYY-MM-DD' (venue time). After it the form closes. */
     deadline: '',
     /** How many companions a guest may bring. 0 hides the companions field. */

@@ -25,7 +25,7 @@ async function openEnvelope(page) {
 async function connectRsvp(page, handler) {
   await page.route('**/config.js', async (route) => {
     const res = await route.fetch();
-    const body = (await res.text()).replace("provider: '',", "provider: 'webhook',").replace("endpoint: '',", "endpoint: 'https://rsvp.test/hook',");
+    const body = (await res.text()).replace(/provider: '[^']*',/, "provider: 'webhook',").replace(/endpoint: '[^']*',/, "endpoint: 'https://rsvp.test/hook',");
     await route.fulfill({ response: res, body });
   });
   await page.route('https://rsvp.test/**', handler);
@@ -84,8 +84,13 @@ test('phone: envelope → letter → RSVP (failure, then success) → saved repl
   await ctx.close();
 });
 
-test('live config: date without a time, optional chapters hidden, RSVP disabled until connected', async () => {
+test('live config: date without a time, optional chapters hidden, RSVP sent to FormSubmit', async () => {
   const page = await browser.newPage({ ...devices['iPhone 13'] });
+  let sent;
+  await page.route('https://formsubmit.co/**', (r) => {
+    sent = { url: r.request().url(), body: JSON.parse(r.request().postData()) };
+    return r.fulfill({ status: 200, contentType: 'application/json', body: '{"success":"true"}' });
+  });
   await page.goto(base);
   await openEnvelope(page);
   const ids = await page.$$eval('section[id]', (s) => s.map((x) => x.id));
@@ -97,8 +102,12 @@ test('live config: date without a time, optional chapters hidden, RSVP disabled 
   assert.equal(icsHref, 'assets/engagement.ics');
   const ics = await (await page.request.get(base + icsHref)).text();
   assert.match(ics, /DTSTART;VALUE=DATE:20261226\r\nDTEND;VALUE=DATE:20261227/);
-  assert.equal(await page.locator('#rsvp-name').isDisabled(), true);
-  assert.equal(await page.locator('.btn--seal').isDisabled(), true);
+  await page.fill('#rsvp-name', 'ضيف تجريبي');
+  await page.click('.choice--no');
+  await page.click('.btn--seal');
+  await page.locator('.reply-card--done').waitFor();
+  assert.equal(sent.url, 'https://formsubmit.co/ajax/khaledagwa88@gmail.com');
+  assert.equal(sent.body['الحضور'], 'معتذر');
   await page.close();
 });
 
