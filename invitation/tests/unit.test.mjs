@@ -1,0 +1,121 @@
+// Unit tests for the pure modules. Run: node --test tests/
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { toArabicDigits, describeEventDate, formatClock, countdownParts, isPastDeadline, formatDeadline } from '../js/lib/format.js';
+import { eventWindow, icsStamp, googleCalendarUrl, buildIcs, foldIcsLine, escapeIcsText, mapsUrl } from '../js/lib/calendar.js';
+import { isRsvpConfigured, buildPayload, submitRsvp, RsvpError } from '../js/lib/rsvp-client.js';
+import { tileShape } from '../js/components/gallery.js';
+import { unitLabel } from '../js/components/countdown.js';
+import { companionsPhrase } from '../js/components/rsvp.js';
+
+test('Arabic digits', () => {
+  assert.equal(toArabicDigits('2027-01:09'), '٢٠٢٧-٠١:٠٩');
+});
+
+test('event date is shown in the venue time zone', () => {
+  // 2027-01-15T23:30+03:00 is Friday 15 Jan in Riyadh but already Saturday 16 Jan in Tokyo.
+  const iso = '2027-01-15T23:30:00+03:00';
+  const riyadh = describeEventDate(iso, 'Asia/Riyadh');
+  assert.equal(riyadh.weekday, 'الجمعة');
+  assert.equal(riyadh.day, '١٥');
+  assert.match(riyadh.month, /يناير/);
+  assert.equal(riyadh.year, '٢٠٢٧');
+  assert.match(riyadh.time, /١١:٣٠/);
+  assert.match(riyadh.hijri, /١٤٤٨/);
+  assert.equal(describeEventDate(iso, 'Asia/Tokyo').weekday, 'السبت');
+  assert.equal(describeEventDate('', 'Asia/Riyadh'), null);
+  assert.equal(describeEventDate('not a date'), null);
+});
+
+test('schedule clock', () => {
+  assert.equal(formatClock('19:30'), '٧:٣٠ م');
+  assert.equal(formatClock('00:05'), '١٢:٠٥ ص');
+  assert.equal(formatClock('12:00'), '١٢:٠٠ م');
+});
+
+test('countdown parts', () => {
+  assert.deepEqual(countdownParts(((2 * 24 + 3) * 3600 + 4 * 60 + 5) * 1000 + 999), { days: 2, hours: 3, minutes: 4, seconds: 5 });
+  assert.deepEqual(countdownParts(-5000), { days: 0, hours: 0, minutes: 0, seconds: 0 });
+});
+
+test('Arabic counted nouns', () => {
+  assert.equal(unitLabel(1, 'يوم', 'أيام', 'days'), 'يوم');
+  assert.equal(unitLabel(2, 'يوم', 'أيام', 'days'), 'يومان');
+  assert.equal(unitLabel(5, 'يوم', 'أيام', 'days'), 'أيام');
+  assert.equal(unitLabel(25, 'يوم', 'أيام', 'days'), 'يوم');
+  assert.equal(companionsPhrase(2), 'مرافقان');
+  assert.equal(companionsPhrase(3), '٣ مرافقين');
+});
+
+test('RSVP deadline is inclusive, in venue time', () => {
+  const late = new Date('2027-01-10T20:30:00Z'); // 23:30 on the 10th in Riyadh
+  assert.equal(isPastDeadline('2027-01-10', 'Asia/Riyadh', late), false);
+  assert.equal(isPastDeadline('2027-01-10', 'Asia/Riyadh', new Date('2027-01-10T21:30:00Z')), true);
+  assert.equal(isPastDeadline('', 'Asia/Riyadh'), false);
+  assert.match(formatDeadline('2027-01-10'), /١٠ يناير/);
+});
+
+test('calendar window defaults to three hours', () => {
+  const w = eventWindow({ start: '2027-01-15T19:00:00+03:00' });
+  assert.equal(icsStamp(w.start), '20270115T160000Z');
+  assert.equal(icsStamp(w.end), '20270115T190000Z');
+  assert.equal(eventWindow({ start: '' }), null);
+});
+
+test('Google Calendar link', () => {
+  const w = eventWindow({ start: '2027-01-15T19:00:00+03:00', end: '2027-01-15T23:00:00+03:00' });
+  const url = new URL(googleCalendarUrl({ title: 'حفل خطوبة', ...w, location: 'قاعة', timeZone: 'Asia/Riyadh' }));
+  assert.equal(url.searchParams.get('dates'), '20270115T160000Z/20270115T200000Z');
+  assert.equal(url.searchParams.get('text'), 'حفل خطوبة');
+  assert.equal(url.searchParams.get('ctz'), 'Asia/Riyadh');
+});
+
+test('ICS is valid: CRLF, escaped, folded at 75 octets without splitting characters', () => {
+  const w = eventWindow({ start: '2027-01-15T19:00:00+03:00' });
+  const ics = buildIcs({ uid: 'x@y', title: 'حفل; خطوبة, سعيدة', ...w, details: 'سطر\nثانٍ '.repeat(20), location: 'قاعة', reminderMinutes: 60, now: new Date(0) });
+  assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n'));
+  assert.ok(ics.endsWith('END:VCALENDAR\r\n'));
+  assert.match(ics, /SUMMARY:حفل\; خطوبة\\, سعيدة/);
+  assert.match(ics, /TRIGGER:-PT60M/);
+  for (const line of ics.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line);
+  assert.equal(escapeIcsText('a\\b'), 'a\\\\b');
+  const folded = foldIcsLine('ع'.repeat(100));
+  assert.equal(folded.split('\r\n ').join('').replace(/^ /, ''), 'ع'.repeat(100));
+});
+
+test('maps link', () => {
+  assert.equal(mapsUrl({ mapsUrl: 'https://maps.app.goo.gl/x' }), 'https://maps.app.goo.gl/x');
+  assert.equal(mapsUrl({ coordinates: { lat: 24.7, lng: 46.6 } }), 'https://www.google.com/maps/dir/?api=1&destination=24.7,46.6');
+  assert.match(mapsUrl({ name: 'قاعة', address: 'الرياض' }), /query=/);
+  assert.equal(mapsUrl({}), '');
+});
+
+test('RSVP configuration', () => {
+  assert.equal(isRsvpConfigured({ enabled: true, provider: '', endpoint: '' }), false);
+  assert.equal(isRsvpConfigured({ enabled: true, provider: 'webhook', endpoint: 'http://evil.example' }), false);
+  assert.equal(isRsvpConfigured({ enabled: true, provider: 'webhook', endpoint: 'https://api.example/rsvp' }), true);
+  assert.equal(isRsvpConfigured({ enabled: false, provider: 'webhook', endpoint: 'https://api.example/rsvp' }), false);
+});
+
+test('RSVP payload drops companions when declining', () => {
+  const p = buildPayload({ name: '  سارة ', attending: 'no', companions: '3', message: '' }, { now: new Date(0) });
+  assert.deepEqual(p, { name: 'سارة', attending: 'no', companions: 0, message: '', invitedAs: '', event: '', submittedAt: '1970-01-01T00:00:00.000Z' });
+});
+
+const rsvp = { enabled: true, provider: 'google-apps-script', endpoint: 'https://script.google.com/macros/s/x/exec' };
+const ok = (body, status = 200) => async () => new Response(JSON.stringify(body), { status });
+
+test('RSVP succeeds only on a successful answer', async () => {
+  let seen;
+  await submitRsvp(rsvp, { name: 'x' }, { fetchImpl: async (url, init) => ((seen = init), new Response('{"ok":true}')) });
+  assert.equal(seen.headers['Content-Type'], 'text/plain;charset=utf-8');
+  await assert.rejects(submitRsvp(rsvp, {}, { fetchImpl: ok({ ok: false }) }), RsvpError);
+  await assert.rejects(submitRsvp(rsvp, {}, { fetchImpl: ok({}, 500) }), RsvpError);
+  await assert.rejects(submitRsvp(rsvp, {}, { fetchImpl: async () => { throw new TypeError('offline'); } }), RsvpError);
+  await assert.rejects(submitRsvp({ enabled: true }, {}, { fetchImpl: ok({ ok: true }) }), (e) => e.retryable === false);
+});
+
+test('gallery tiles always close the grid', () => {
+  const cells = (n) => Array.from({ length: n }, (_, i) => ({ tall: 2, square: 1, wide: 2 })[tileShape(i, n)]).reduce((a, b) => a + b, 0);
+  for (let n = 1; n <= 13; n++) assert.equal(cells(n) % 2, 0, `n=${n}`);
+});

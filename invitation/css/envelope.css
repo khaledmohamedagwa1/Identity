@@ -1,0 +1,450 @@
+/* ───────────────────────────────────────────────────────────────────────────
+   Scene 1: the sealed envelope on a candle-lit night table
+   ─────────────────────────────────────────────────────────────────────────── */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  color: var(--gold-soft);
+  background:
+    radial-gradient(120% 80% at 50% 42%, #4a2026 0%, var(--night) 48%, var(--night-deep) 100%);
+  transition: opacity 0.7s var(--ease-out);
+}
+
+.scene.is-gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scene-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scene-glow {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 150vmax;
+  height: 150vmax;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgb(232 190 130 / 0.22), rgb(232 190 130 / 0.06) 45%, transparent 70%);
+  animation: candle 5s ease-in-out infinite alternate;
+}
+
+@keyframes candle {
+  0% { opacity: 0.75; transform: translate(-50%, -50%) scale(1); }
+  45% { opacity: 1; }
+  100% { opacity: 0.85; transform: translate(-50%, -50%) scale(1.04); }
+}
+
+.dust {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--gold-soft);
+  opacity: 0;
+  animation: dust var(--d) linear infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes dust {
+  0% { opacity: 0; transform: translate3d(0, 20px, 0); }
+  20% { opacity: 0.55; }
+  80% { opacity: 0.35; }
+  100% { opacity: 0; transform: translate3d(12px, -90px, 0); }
+}
+
+.scene-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.5rem, 5vh, 2.75rem);
+  min-height: 100dvh;
+  padding: max(env(safe-area-inset-top), 1.5rem) 1.25rem max(env(safe-area-inset-bottom), 1.5rem);
+}
+
+.scene-tagline {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  letter-spacing: 0.25em;
+  color: var(--gold-soft);
+  opacity: 0;
+  animation: fade-up 1.2s var(--ease-out) 0.3s forwards;
+  transition: opacity 0.5s;
+}
+
+.scene-tagline::before,
+.scene-tagline::after {
+  content: '';
+  width: 2.5rem;
+  height: 1px;
+  background: linear-gradient(to left, transparent, var(--gold));
+}
+
+.scene-tagline::after {
+  transform: scaleX(-1);
+}
+
+.scene-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2rem;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  color: rgb(236 224 195 / 0.75);
+  opacity: 0;
+  animation: fade-up 1s var(--ease-out) 1.4s forwards;
+  transition: opacity 0.4s;
+}
+
+.hint-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 0 rgb(184 149 90 / 0.6);
+  animation: hint-pulse 2s ease-out infinite;
+}
+
+@keyframes hint-pulse {
+  to { box-shadow: 0 0 0 10px rgb(184 149 90 / 0); }
+}
+
+.scene.is-opening .scene-hint,
+.scene.is-opening .scene-tagline {
+  opacity: 0 !important;
+  animation: none;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── The envelope ───────────────────────────────────────────────────────── */
+.envelope-stage {
+  width: min(88vw, 440px);
+  /* Room above for the letter to rise into */
+  margin-top: clamp(2rem, 14vw, 5rem);
+  perspective: 1400px;
+  animation: arrive 1.4s var(--ease-out) both;
+}
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(28px) rotate(-3deg); }
+  to { opacity: 1; transform: none; }
+}
+
+.envelope {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  width: 100%;
+  animation: hover-float 6s ease-in-out 1.4s infinite;
+}
+
+.envelope[data-state='breaking'],
+.envelope[data-state='opening'],
+.envelope[data-state='rising'] {
+  animation: none;
+}
+
+@keyframes hover-float {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-6px) rotate(0.4deg); }
+}
+
+.env-back {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 6px;
+  background: linear-gradient(170deg, #efe3cb, #e2d2b2);
+  box-shadow:
+    0 30px 60px -20px rgb(0 0 0 / 0.65),
+    0 10px 20px -10px rgb(0 0 0 / 0.5);
+}
+
+.env-liner {
+  position: absolute;
+  inset: 3% 3% 42%;
+  border-radius: 4px 4px 0 0;
+  background-color: #5a1020;
+  background-image: radial-gradient(circle, rgb(201 169 110 / 0.5) 1px, transparent 1.4px);
+  background-size: 10px 10px;
+}
+
+.env-letter {
+  position: absolute;
+  z-index: 2;
+  inset: 5% 5% 6%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 6% 8%;
+  text-align: center;
+  border-radius: 4px;
+  background: var(--paper) var(--grain);
+  box-shadow: 0 1px 3px rgb(60 30 10 / 0.2);
+  transition: transform 1.15s var(--ease-cinema);
+  will-change: transform;
+}
+
+.envelope[data-state='rising'] .env-letter {
+  transform: translateY(-58%);
+}
+
+.env-letter-sprig {
+  width: 46%;
+  margin-bottom: 0.2rem;
+}
+
+.env-letter-kicker {
+  font-family: var(--font-ui);
+  font-size: clamp(0.62rem, 2.4vw, 0.78rem);
+  letter-spacing: 0.3em;
+  color: var(--gold-deep);
+}
+
+.env-letter-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 6vw, 1.9rem);
+  line-height: 1.3;
+  color: var(--wax);
+}
+
+.env-letter-names {
+  font-size: clamp(0.72rem, 2.8vw, 0.9rem);
+  color: var(--ink-soft);
+}
+
+.env-letter-names .amp {
+  color: var(--gold);
+}
+
+.env-pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.env-address {
+  position: absolute;
+  z-index: 4;
+  inset-inline-start: 8%;
+  bottom: 8%;
+  display: flex;
+  flex-direction: column;
+  max-width: 44%;
+  line-height: 1.3;
+  font-family: var(--font-display);
+  text-align: start;
+}
+
+.env-address-to {
+  font-size: clamp(0.7rem, 2.6vw, 0.85rem);
+  color: var(--gold-deep);
+}
+
+.env-address-name {
+  font-size: clamp(0.95rem, 4.2vw, 1.3rem);
+  color: var(--wax-deep);
+  overflow-wrap: anywhere;
+}
+
+.env-flap {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  height: 62%;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  transition: transform 1s var(--ease-cinema);
+}
+
+.envelope.flap-behind .env-flap {
+  z-index: 1;
+}
+
+.envelope[data-state='opening'] .env-flap,
+.envelope[data-state='rising'] .env-flap {
+  transform: rotateX(180deg);
+}
+
+.flap-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flap-face svg {
+  width: 100%;
+  height: 100%;
+}
+
+.flap-front svg {
+  filter: drop-shadow(0 3px 3px rgb(60 30 10 / 0.18));
+}
+
+.flap-back {
+  transform: rotateX(180deg);
+}
+
+/* ── The wax seal ───────────────────────────────────────────────────────── */
+.seal {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 57%;
+  width: clamp(68px, 23%, 100px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 6px 8px rgb(30 0 5 / 0.45));
+  touch-action: manipulation;
+  animation: nudge 5s var(--ease-out) 3.5s infinite;
+}
+
+.seal::before {
+  /* Generous invisible touch target */
+  content: '';
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+}
+
+.seal:focus-visible {
+  outline-offset: 6px;
+  border-radius: 50%;
+}
+
+@media (hover: hover) {
+  .seal:hover {
+    transform: translate(-50%, -50%) scale(1.05);
+    transition: transform 0.3s var(--ease-spring);
+  }
+}
+
+@keyframes nudge {
+  0%, 88%, 100% { transform: translate(-50%, -50%) rotate(0); }
+  91% { transform: translate(-50%, -50%) rotate(-7deg) scale(1.04); }
+  94% { transform: translate(-50%, -50%) rotate(6deg) scale(1.04); }
+  97% { transform: translate(-50%, -50%) rotate(-3deg); }
+}
+
+.seal-half {
+  position: absolute;
+  inset: 0;
+}
+
+.seal-half svg {
+  width: 100%;
+  height: 100%;
+}
+
+.seal-half--a {
+  clip-path: polygon(0 0, 53% 0, 47% 18%, 55% 36%, 45% 54%, 54% 72%, 47% 88%, 51% 100%, 0 100%);
+}
+
+.seal-half--b {
+  clip-path: polygon(53% 0, 100% 0, 100% 100%, 51% 100%, 47% 88%, 54% 72%, 45% 54%, 55% 36%, 47% 18%);
+}
+
+.seal-ripple {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 1px solid var(--gold-soft);
+  opacity: 0;
+  pointer-events: none;
+  animation: ripple 2.6s ease-out 2s infinite;
+}
+
+@keyframes ripple {
+  0% { opacity: 0.7; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+
+.envelope:not([data-state='sealed']) .seal {
+  animation: none;
+  pointer-events: none;
+}
+
+.envelope:not([data-state='sealed']) .seal-ripple {
+  display: none;
+}
+
+.envelope[data-state='breaking'] .seal-half--a,
+.envelope[data-state='opening'] .seal-half--a,
+.envelope[data-state='rising'] .seal-half--a {
+  animation: crack-a 0.75s var(--ease-out) forwards;
+}
+
+.envelope[data-state='breaking'] .seal-half--b,
+.envelope[data-state='opening'] .seal-half--b,
+.envelope[data-state='rising'] .seal-half--b {
+  animation: crack-b 0.75s var(--ease-out) forwards;
+}
+
+@keyframes crack-a {
+  0% { transform: none; }
+  25% { transform: scale(0.94); }
+  45% { transform: translate(-3px, 0) rotate(-3deg); opacity: 1; }
+  100% { transform: translate(-34px, 70px) rotate(-38deg); opacity: 0; }
+}
+
+@keyframes crack-b {
+  0% { transform: none; }
+  25% { transform: scale(0.94); }
+  45% { transform: translate(3px, 0) rotate(3deg); opacity: 1; }
+  100% { transform: translate(30px, 80px) rotate(34deg); opacity: 0; }
+}
+
+/* ── Unfold into the letter ─────────────────────────────────────────────── */
+.unfold-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--paper) var(--grain);
+  opacity: 0;
+  transition:
+    clip-path 0.95s var(--ease-cinema),
+    opacity 0.4s ease;
+}
+
+.unfold-sheet.is-unfolding {
+  opacity: 1;
+  clip-path: inset(0 0 0 0 round 0) !important;
+}
+
+/* Short screens (landscape phones) */
+@media (max-height: 520px) {
+  .envelope-stage {
+    width: min(60vh * 1.5, 440px);
+    margin-top: 3rem;
+  }
+  .scene-inner {
+    gap: 0.75rem;
+  }
+}

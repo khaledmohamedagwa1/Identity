@@ -1,0 +1,74 @@
+/* ───────────────────────────────────────────────────────────────────────────
+   Design tokens: luxury stationery
+   Ivory paper · deep burgundy wax · champagne gold · muted sage botanicals
+   ─────────────────────────────────────────────────────────────────────────── */
+:root {
+  /* Paper */
+  --paper: #fbf7ee;
+  --paper-warm: #f6efe1;
+  --paper-shade: #ece1cb;
+  --paper-edge: #e2d4b8;
+
+  /* Wax */
+  --wax: #7a1a2b;
+  --wax-deep: #4f0f1b;
+  --wax-light: #a43a4e;
+
+  /* Champagne gold */
+  --gold: #b8955a;
+  --gold-soft: #d8c193;
+  --gold-pale: #ece0c3;
+  --gold-deep: #8d6c3a;
+
+  /* Ink */
+  --ink: #3b2a24;
+  --ink-soft: #6e5a4e;
+  --ink-faint: #9a8676;
+
+  /* Botanicals */
+  --sage: #8c9478;
+
+  /* Night (envelope scene) */
+  --night: #2b1216;
+  --night-deep: #170809;
+
+  /* Type */
+  --font-display: 'Aref Ruqaa', 'Amiri', 'Noto Naskh Arabic', serif;
+  --font-body: 'Amiri', 'Noto Naskh Arabic', 'Times New Roman', serif;
+  --font-ui: 'El Messiri', 'Amiri', system-ui, sans-serif;
+
+  --step--1: clamp(0.86rem, 0.82rem + 0.2vw, 0.95rem);
+  --step-0: clamp(1.05rem, 1rem + 0.25vw, 1.15rem);
+  --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.45rem);
+  --step-2: clamp(1.6rem, 1.4rem + 1vw, 2rem);
+  --step-3: clamp(2.1rem, 1.7rem + 2vw, 2.9rem);
+  --step-4: clamp(2.7rem, 2.1rem + 3vw, 3.9rem);
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 6.5rem;
+
+  --measure: 34rem;
+  --sheet: 40rem;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --hairline: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-cinema: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  --shadow-paper: 0 1px 1px rgb(80 50 20 / 0.06), 0 8px 24px -12px rgb(80 50 20 / 0.25);
+  --shadow-lift: 0 2px 4px rgb(60 30 10 / 0.08), 0 24px 48px -20px rgb(60 30 10 / 0.35);
+
+  /* Fine paper grain (SVG noise, rasterised once) */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .2  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
