@@ -50,7 +50,7 @@ test('phone: envelope → letter → RSVP (failure, then success) → saved repl
 
   const ids = await page.$$eval('section[id]', (s) => s.map((x) => x.id));
   assert.deepEqual(ids, ['beginning', 'date', 'place', 'schedule', 'moments', 'rsvp', 'faq']);
-  assert.match(await page.locator('.verse-text').textContent(), /مودة|مَّوَدَّةً/);
+  assert.match(await page.locator('.verse-text').textContent(), /قُلُوبِهِمْ/);
   assert.equal(await page.locator('.cd-unit').count(), 4);
   const [scrollW, innerW] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
   assert.ok(scrollW <= innerW, 'no horizontal scroll');

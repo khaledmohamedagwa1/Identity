@@ -47,8 +47,11 @@ const FLAP_BACK = `
       <circle cx="7" cy="7" r="1.1" fill="#C9A96E" opacity=".55"/>
     </pattern>
   </defs>
-  <path d="M0 0H300L162 114Q150 123 138 114Z" fill="#EFE4CF"/>
-  <path d="M10 0H290L159 104Q150 112 141 104Z" fill="url(#liner)"/>
+  <!-- Mirrored: this face is seen after the flap swings up over its hinge, so its wide edge must meet the hinge. -->
+  <g transform="translate(0 124) scale(1 -1)">
+    <path d="M0 0H300L162 114Q150 123 138 114Z" fill="#EFE4CF"/>
+    <path d="M10 0H290L159 104Q150 112 141 104Z" fill="url(#liner)"/>
+  </g>
 </svg>`;
 
 function dust(count = 14) {

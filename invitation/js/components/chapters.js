@@ -12,8 +12,6 @@ import { createGallery } from './gallery.js';
 import { createRsvp } from './rsvp.js';
 
 const ORDINALS = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
-const VERSE =
-  '﴿وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنْفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً﴾';
 
 let chapterNo = 0;
 
@@ -36,9 +34,10 @@ function chapter(id, title, ...content) {
 const coupleLine = (c) => `${c.groom.name} و ${c.bride.name}`;
 
 // ── Opening: basmala and the verse ─────────────────────────────────────────
-export function opening() {
+export function opening(config) {
+  const { text, reference } = config.verse;
   // Spaces live between the spans: trailing spaces inside inline-blocks would collapse.
-  const words = VERSE.split(' ').flatMap((w, i) => [i ? ' ' : null, h('span', { class: 'ink-word', style: `--i:${i}` }, w)]);
+  const words = text.trim().split(/\s+/).flatMap((w, i) => [i ? ' ' : null, h('span', { class: 'ink-word', style: `--i:${i}` }, w)]);
   return h(
     'section',
     { class: 'opening', 'aria-label': 'بسم الله الرحمن الرحيم' },
@@ -47,8 +46,8 @@ export function opening() {
     h(
       'figure',
       { class: 'verse' },
-      h('blockquote', { class: 'verse-text', lang: 'ar' }, words),
-      h('figcaption', { class: 'verse-ref' }, 'سورة الروم – الآية ٢١'),
+      h('blockquote', { class: `verse-text${words.length <= 11 ? ' verse-text--short' : ''}`, lang: 'ar' }, words),
+      h('figcaption', { class: 'verse-ref' }, reference),
     ),
     svg(sprig({ width: 220, height: 80, leaves: 11, seed: 9, className: 'sprig corner corner--bottom' })),
     h('a', { class: 'scroll-cue', href: '#beginning', 'aria-label': 'تابع القراءة' }, h('span', { class: 'scroll-cue-line' }), 'تابع القراءة'),

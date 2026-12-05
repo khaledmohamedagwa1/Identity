@@ -35,6 +35,12 @@ export default {
     photo: null,
   },
 
+  /** The verse that opens the letter, with its reference. */
+  verse: {
+    text: '﴿وَأَلَّفَ بَيْنَ قُلُوبِهِمْ﴾',
+    reference: 'سورة الأنفال – من الآية ٦٣',
+  },
+
   event: {
     title: 'حفل خطوبة',
     /**
@@ -47,14 +53,14 @@ export default {
     /** Optional end time (same format). Defaults to start + 3 hours for calendars. */
     end: '',
     /** IANA time zone of the venue, e.g. 'Asia/Riyadh', 'Africa/Cairo', 'Asia/Dubai'. Guests abroad still see venue time. */
-    timeZone: '',
+    timeZone: 'Africa/Cairo',
     /** Also show the Hijri (Umm al-Qura) date under the Gregorian one. */
     showHijri: true,
   },
 
   venue: {
-    name: '[اسم القاعة أو المكان]',
-    address: '[العنوان التفصيلي]',
+    name: 'قاعة سيليا',
+    address: 'الجربي، رأس البر، دمياط',
     /** Paste the "Share → Copy link" URL from Google Maps. If empty, a search link is built from name + address. */
     mapsUrl: '',
     /** Optional coordinates for precise directions, e.g. { lat: 24.7136, lng: 46.6753 } */

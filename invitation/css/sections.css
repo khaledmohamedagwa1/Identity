@@ -206,6 +206,10 @@
   color: var(--ink);
 }
 
+.verse-text--short {
+  font-size: clamp(1.8rem, 8vw, 2.4rem);
+}
+
 .ink-word {
   display: inline-block;
   opacity: 0;
