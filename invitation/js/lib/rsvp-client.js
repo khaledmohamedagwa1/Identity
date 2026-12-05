@@ -7,9 +7,11 @@
  *   google-apps-script  POST text/plain JSON (a "simple" request: no CORS preflight, which Apps Script
  *                       cannot answer) to the web app /exec URL. Expects {"ok": true}. See backend/.
  *   formspree           POST JSON to https://formspree.io/f/<id> with Accept: application/json.
+ *   formsubmit          POST JSON to https://formsubmit.co/ajax/<email>: each reply arrives by email. The first
+ *                       reply triggers an activation email that must be confirmed once. Expects {"success": "true"}.
  *   webhook             POST JSON to any endpoint; any 2xx is success; {"ok": false} is a failure.
  */
-export const PROVIDERS = ['google-apps-script', 'formspree', 'webhook'];
+export const PROVIDERS = ['google-apps-script', 'formspree', 'formsubmit', 'webhook'];
 
 export class RsvpError extends Error {
   constructor(message, { cause, retryable = true } = {}) {
@@ -55,6 +57,24 @@ function requestFor(provider, endpoint, payload) {
           body: JSON.stringify({ ...payload, _subject: `RSVP: ${payload.name} (${payload.attending})` }),
         },
       ];
+    case 'formsubmit':
+      return [
+        endpoint,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            الاسم: payload.name,
+            الحضور: payload.attending === 'yes' ? 'سيحضر' : 'معتذر',
+            المرافقون: payload.companions,
+            الرسالة: payload.message,
+            'مدعو باسم': payload.invitedAs,
+            _subject: `تأكيد حضور: ${payload.name} (${payload.attending === 'yes' ? 'سيحضر' : 'معتذر'})`,
+            _template: 'table',
+            _captcha: 'false',
+          }),
+        },
+      ];
     default:
       return [endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) }];
   }
@@ -87,7 +107,7 @@ export async function submitRsvp(rsvp, payload, { fetchImpl = globalThis.fetch, 
     body = null;
   }
 
-  if (!response.ok || body?.ok === false) {
+  if (!response.ok || body?.ok === false || body?.success === false || body?.success === 'false') {
     throw new RsvpError('لم يصل ردّك بسبب خطأ في الخادم. حاول مرة أخرى بعد قليل.', {
       cause: new Error(`HTTP ${response.status}: ${JSON.stringify(body)}`),
     });

@@ -107,3 +107,31 @@ export function mapsUrl(venue) {
   const query = [venue?.name, venue?.address].filter(Boolean).join('، ');
   return query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}` : '';
 }
+
+/** Title, place and description of the event as calendars show it, from config.js. */
+export function calendarEvent(config) {
+  const win = eventWindow(config.event);
+  if (!win) return null;
+  const { venue, event, couple, copy } = config;
+  const filled = (v) => v && String(v).trim();
+  return {
+    ...win,
+    title: `${event.title}: ${couple.groom.name} و ${couple.bride.name}`,
+    location: [venue.name, venue.address].filter(filled).join('، '),
+    details: `${copy.announcement}\n${mapsUrl(venue)}`.trim(),
+    timeZone: event.timeZone,
+  };
+}
+
+/** The .ics text for config.js. `url` is the invitation's address. */
+export function configIcs(config, { url = '', now = new Date() } = {}) {
+  const ev = calendarEvent(config);
+  if (!ev) return '';
+  return buildIcs({
+    uid: `${ev.day ?? ev.start.getTime()}-engagement@secret-letter`,
+    ...ev,
+    url,
+    reminderMinutes: config.calendar?.reminderMinutes ?? 0,
+    now,
+  });
+}

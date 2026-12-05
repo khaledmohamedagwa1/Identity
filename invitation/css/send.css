@@ -1,0 +1,182 @@
+/* The couple's sending desk: same stationery, quieter. */
+body {
+  background: var(--paper-shade) var(--grain);
+}
+
+.desk {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: max(env(safe-area-inset-top), 2rem) 1.25rem 3rem;
+}
+
+.desk-head {
+  margin-bottom: var(--space-6);
+  text-align: center;
+}
+
+.desk-kicker {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  letter-spacing: 0.2em;
+  color: var(--gold-deep);
+}
+
+.desk-title {
+  margin: 0.2rem 0;
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 400;
+  color: var(--wax);
+}
+
+.desk-lead {
+  color: var(--ink-soft);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--gold-soft);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow-paper);
+}
+
+.card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 400;
+  color: var(--wax);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+label {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+input,
+textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--paper-warm);
+  font-size: max(16px, var(--step-0));
+  line-height: 1.7;
+}
+
+input:focus,
+textarea:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.hint,
+.status,
+.desk-foot {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+}
+
+.status {
+  min-height: 1.3em;
+  color: var(--wax);
+}
+
+.desk-foot {
+  text-align: center;
+}
+
+.link-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--paper-warm);
+}
+
+.link-label {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+}
+
+code {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  text-align: left;
+  color: var(--ink);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.row .btn {
+  flex: 1 1 auto;
+}
+
+.btn--small {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0.4rem 1rem;
+  font-size: var(--step--1);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--paper-warm);
+}
+
+.rows .who {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rows .who small {
+  display: block;
+  font-family: var(--font-ui);
+  color: var(--ink-faint);
+}
+
+.rows .btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  font-size: var(--step--1);
+}
+
+.rows li.is-sent {
+  opacity: 0.6;
+}

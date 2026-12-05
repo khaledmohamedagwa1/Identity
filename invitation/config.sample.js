@@ -55,6 +55,7 @@ export default {
       { ...placeholderPhoto('٥', 1200, 900, 5) },
     ],
   },
+  calendar: { ...base.calendar, icsUrl: '' }, // demo date changes daily: generate the file in the page
   rsvp: { ...base.rsvp, enabled: true, deadline: demoDeadline(), maxCompanions: 3 },
   faq: [
     { question: 'هل يمكن اصطحاب الأطفال؟', answer: '[اكتب الإجابة في config.js]' },

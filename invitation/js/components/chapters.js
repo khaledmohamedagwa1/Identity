@@ -6,7 +6,7 @@ import { h, svg, isBlank } from '../lib/dom.js';
 import { sprig, ornament } from '../lib/botanical.js';
 import { sealSvg } from '../lib/seal.js';
 import { describeEventDate, formatClock } from '../lib/format.js';
-import { eventWindow, googleCalendarUrl, buildIcs, mapsUrl } from '../lib/calendar.js';
+import { eventWindow, googleCalendarUrl, mapsUrl, calendarEvent, configIcs } from '../lib/calendar.js';
 import { createCountdown } from './countdown.js';
 import { createGallery } from './gallery.js';
 import { createRsvp } from './rsvp.js';
@@ -105,31 +105,17 @@ export function beginning(config) {
 
 // ── Calendar actions (shared by the date chapter and the RSVP confirmation) ──
 export function calendarActionsFactory(config) {
-  const win = eventWindow(config.event);
-  if (!win || !config.calendar?.enabled) return null;
-  const { venue, event, couple, calendar } = config;
-  const title = `${event.title}: ${coupleLine(couple)}`;
-  const location = [venue.name, venue.address].filter((v) => !isBlank(v)).join('، ');
+  const ev = calendarEvent(config);
+  if (!ev || !config.calendar?.enabled) return null;
+  const google = googleCalendarUrl(ev);
   const pageUrl = window.location.origin + window.location.pathname;
-  const details = `${config.copy.announcement}\n${mapsUrl(venue)}`.trim();
-  const google = googleCalendarUrl({ title, start: win.start, end: win.end, day: win.day, details, location, timeZone: event.timeZone });
 
-  const icsHref = () => {
-    if (calendar.icsUrl) return calendar.icsUrl;
-    const ics = buildIcs({
-      uid: `${win.day ?? win.start.getTime()}-engagement@secret-letter`,
-      day: win.day,
-      title,
-      start: win.start,
-      end: win.end,
-      details,
-      location,
-      url: pageUrl,
-      reminderMinutes: calendar.reminderMinutes,
-    });
-    // A data: URL (rather than a blob:) is what iOS Safari hands to the Calendar app.
-    return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
-  };
+  // A real .ics file (calendar.icsUrl) is what iPhones open most reliably: Safari offers "Add to Calendar".
+  // Without one, the file is generated in the page as a data: URL.
+  const file = config.calendar.icsUrl;
+  const apple = file
+    ? { href: file }
+    : { href: `data:text/calendar;charset=utf-8,${encodeURIComponent(configIcs(config, { url: pageUrl }))}`, download: 'engagement.ics' };
 
   return () =>
     h(
@@ -140,7 +126,7 @@ export function calendarActionsFactory(config) {
         'div',
         { class: 'cal-options' },
         h('a', { class: 'cal-option', href: google, target: '_blank', rel: 'noopener' }, 'تقويم Google'),
-        h('a', { class: 'cal-option', href: icsHref(), download: 'engagement.ics' }, 'تقويم Apple أو Outlook'),
+        h('a', { class: 'cal-option', ...apple }, 'تقويم Apple أو Outlook'),
       ),
     );
 }
@@ -289,14 +275,16 @@ export function closing(config) {
             // Share the invitation without the guest's personal ?to= name.
             const url = window.location.origin + window.location.pathname;
             try {
-              if (navigator.share) await navigator.share({ title: document.title, text: share.text, url });
-              else {
-                await navigator.clipboard.writeText(url);
-                status.textContent = 'نُسخ الرابط';
+              if (navigator.share) {
+                await navigator.share({ title: document.title, text: share.text, url });
+                return;
               }
             } catch (err) {
-              if (err?.name !== 'AbortError') status.textContent = 'تعذّرت المشاركة';
+              if (err?.name === 'AbortError') return; // the guest closed the share sheet
             }
+            // No share sheet (most desktops, some in-app browsers): hand the link to WhatsApp.
+            window.location.href = `https://wa.me/?text=${encodeURIComponent(`${share.text}\n${url}`)}`;
+            status.textContent = 'جارٍ فتح واتساب…';
           },
         },
         'شارك الدعوة',

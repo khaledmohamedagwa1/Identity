@@ -5,6 +5,7 @@
   "description": "The Secret Letter: an Arabic-first digital engagement invitation. Static site, no build step.",
   "scripts": {
     "start": "node tests/serve.mjs 8080",
+    "ics": "node scripts/build-ics.mjs",
     "test": "node --test tests/unit.test.mjs",
     "test:e2e": "node --test tests/journey.e2e.mjs"
   },

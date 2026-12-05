@@ -95,7 +95,7 @@ async function start() {
   // Write the letter now (hidden) so it is ready the moment the envelope opens.
   writeLetter(main, config, guest);
 
-  const music = config.music?.src ? createMusic(config.music) : null;
+  const music = config.music ? createMusic(config.music) : null;
   if (music) document.body.append(music.element);
 
   const reveal = () => {

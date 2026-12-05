@@ -7,6 +7,11 @@ import { isRsvpConfigured, buildPayload, submitRsvp, RsvpError } from '../js/lib
 import { tileShape } from '../js/components/gallery.js';
 import { unitLabel } from '../js/components/countdown.js';
 import { companionsPhrase } from '../js/components/rsvp.js';
+import { guestLink, normalisePhone, whatsappUrl, fillTemplate, parseGuestList } from '../js/lib/invite-links.js';
+import { configIcs } from '../js/lib/calendar.js';
+import { readGuest } from '../js/lib/url.js';
+import { readFileSync } from 'node:fs';
+import config from '../config.js';
 
 test('Arabic digits', () => {
   assert.equal(toArabicDigits('2027-01:09'), '٢٠٢٧-٠١:٠٩');
@@ -132,4 +137,32 @@ test('RSVP succeeds only on a successful answer', async () => {
 test('gallery tiles always close the grid', () => {
   const cells = (n) => Array.from({ length: n }, (_, i) => ({ tall: 2, square: 1, wide: 2 })[tileShape(i, n)]).reduce((a, b) => a + b, 0);
   for (let n = 1; n <= 13; n++) assert.equal(cells(n) % 2, 0, `n=${n}`);
+});
+
+test('personal links carry the guest name and survive a round trip', () => {
+  const link = guestLink('https://example.com/Identity/invitation/?x=1#a', 'عائلة الأستاذ فلان');
+  assert.equal(new URL(link).pathname, '/Identity/invitation/');
+  assert.equal(readGuest(new URL(link).search).name, 'عائلة الأستاذ فلان');
+  assert.equal(readGuest('?name=سارة').name, 'سارة');
+  assert.equal(guestLink('https://example.com/', ''), 'https://example.com/');
+});
+
+test('WhatsApp numbers and messages', () => {
+  assert.equal(normalisePhone('010 1234 5678'), '201012345678');
+  assert.equal(normalisePhone('+20 101 234 5678'), '201012345678');
+  assert.equal(normalisePhone('٠١٠١٢٣٤٥٦٧٨'), '201012345678');
+  assert.equal(normalisePhone('00966501234567'), '966501234567');
+  assert.equal(normalisePhone('12345'), '');
+  assert.equal(whatsappUrl('أهلًا', '201012345678'), 'https://wa.me/201012345678?text=%D8%A3%D9%87%D9%84%D9%8B%D8%A7');
+  assert.equal(fillTemplate('{الاسم}: {الرابط}', { name: 'سارة', link: 'L' }), 'سارة: L');
+  assert.deepEqual(parseGuestList('عائلة فلان، 01012345678\n\n  سارة  '), [
+    { name: 'عائلة فلان', phone: '01012345678' },
+    { name: 'سارة', phone: '' },
+  ]);
+});
+
+test('assets/engagement.ics matches config.js (run npm run ics after changing the event)', () => {
+  const strip = (t) => t.replace(/DTSTAMP:\S+/, '');
+  const onDisk = readFileSync(new URL('../assets/engagement.ics', import.meta.url), 'utf8');
+  assert.equal(strip(onDisk), strip(configIcs(config, { url: 'https://khaledmohamedagwa1.github.io/Identity/invitation/' })));
 });

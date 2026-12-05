@@ -93,7 +93,9 @@ test('live config: date without a time, optional chapters hidden, RSVP disabled 
   assert.equal(await page.locator('.date-day').textContent(), '٢٦');
   assert.match(await page.locator('.date-time-value--tba').textContent(), /قريبًا/);
   await page.locator('#date .cal-menu summary').click();
-  const ics = decodeURIComponent((await page.locator('#date .cal-option[download]').getAttribute('href')).split(',')[1]);
+  const icsHref = await page.locator('#date .cal-option:not([target])').getAttribute('href');
+  assert.equal(icsHref, 'assets/engagement.ics');
+  const ics = await (await page.request.get(base + icsHref)).text();
   assert.match(ics, /DTSTART;VALUE=DATE:20261226\r\nDTEND;VALUE=DATE:20261227/);
   assert.equal(await page.locator('#rsvp-name').isDisabled(), true);
   assert.equal(await page.locator('.btn--seal').isDisabled(), true);

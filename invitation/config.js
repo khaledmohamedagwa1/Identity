@@ -75,7 +75,7 @@ export default {
      * Optional URL of a hosted .ics file. Some in-app browsers (WhatsApp, Instagram) block generated
      * downloads; a real file served with Content-Type: text/calendar works everywhere.
      */
-    icsUrl: '',
+    icsUrl: 'assets/engagement.ics', // rebuilt from this file by: npm run ics
     /** Reminder before the event, in minutes (0 for none). */
     reminderMinutes: 24 * 60,
   },
@@ -101,9 +101,10 @@ export default {
     enabled: true,
     /**
      * ───────── RSVP INTEGRATION POINT ─────────
-     * provider: 'google-apps-script' | 'formspree' | 'webhook'
+     * provider: 'google-apps-script' | 'formsubmit' | 'formspree' | 'webhook'
      * endpoint: the URL that receives the reply.
-     *   google-apps-script → the /exec URL of backend/google-apps-script.gs deployed as a web app
+     *   google-apps-script → the /exec URL of backend/google-apps-script.gs deployed as a web app (replies in a Google Sheet)
+     *   formsubmit         → https://formsubmit.co/ajax/<your email> (replies by email; confirm the activation email once)
      *   formspree          → https://formspree.io/f/<form id>
      *   webhook            → any HTTPS endpoint that accepts a JSON POST and answers 2xx
      * Until an endpoint is set, the form explains that replies are not open yet. Nothing is faked.
@@ -123,10 +124,13 @@ export default {
   faq: [],
 
   /**
-   * Optional background music, started softly after the envelope is opened (a tap is required by browsers).
-   * { src: 'assets/music.mp3', title: '…' }   Use a track you have the rights to.
+   * Background music. Browsers allow sound only after the guest's first touch, so it starts on the
+   * tap that breaks the seal, the very first moment it is allowed. Guests can pause it with the round button.
+   *   src: ''                    → the built-in original music-box melody (no file needed)
+   *   src: 'assets/music.mp3'    → your own song: put the mp3 in assets/ (use a track you have the rights to)
+   * Set music: null for silence.
    */
-  music: null,
+  music: { src: '' },
 
   copy: {
     /** Small line above the envelope. */
