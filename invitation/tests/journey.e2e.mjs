@@ -84,13 +84,17 @@ test('phone: envelope → letter → RSVP (failure, then success) → saved repl
   await ctx.close();
 });
 
-test('placeholder config: optional chapters stay hidden and RSVP is disabled, not faked', async () => {
+test('live config: date without a time, optional chapters hidden, RSVP disabled until connected', async () => {
   const page = await browser.newPage({ ...devices['iPhone 13'] });
   await page.goto(base);
   await openEnvelope(page);
   const ids = await page.$$eval('section[id]', (s) => s.map((x) => x.id));
   assert.deepEqual(ids, ['beginning', 'date', 'place', 'rsvp']);
-  assert.match(await page.locator('.tba').textContent(), /قريبًا/);
+  assert.equal(await page.locator('.date-day').textContent(), '٢٦');
+  assert.match(await page.locator('.date-time-value--tba').textContent(), /قريبًا/);
+  await page.locator('#date .cal-menu summary').click();
+  const ics = decodeURIComponent((await page.locator('#date .cal-option[download]').getAttribute('href')).split(',')[1]);
+  assert.match(ics, /DTSTART;VALUE=DATE:20261226\r\nDTEND;VALUE=DATE:20261227/);
   assert.equal(await page.locator('#rsvp-name').isDisabled(), true);
   assert.equal(await page.locator('.btn--seal').isDisabled(), true);
   await page.close();

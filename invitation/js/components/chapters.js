@@ -113,12 +113,13 @@ export function calendarActionsFactory(config) {
   const location = [venue.name, venue.address].filter((v) => !isBlank(v)).join('، ');
   const pageUrl = window.location.origin + window.location.pathname;
   const details = `${config.copy.announcement}\n${mapsUrl(venue)}`.trim();
-  const google = googleCalendarUrl({ title, start: win.start, end: win.end, details, location, timeZone: event.timeZone });
+  const google = googleCalendarUrl({ title, start: win.start, end: win.end, day: win.day, details, location, timeZone: event.timeZone });
 
   const icsHref = () => {
     if (calendar.icsUrl) return calendar.icsUrl;
     const ics = buildIcs({
-      uid: `${win.start.getTime()}-engagement@secret-letter`,
+      uid: `${win.day ?? win.start.getTime()}-engagement@secret-letter`,
+      day: win.day,
       title,
       start: win.start,
       end: win.end,
@@ -167,8 +168,10 @@ export function theDate(config, calendarActions) {
       h('span', { class: 'date-side' }, info.year),
     ),
     info.hijri ? h('p', { class: 'date-hijri' }, info.hijri) : null,
-    h('p', { class: 'date-time' }, h('span', { class: 'date-time-label' }, 'تبدأ الأمسية'), h('span', { class: 'date-time-value' }, info.time)),
-    h('time', { class: 'sr-only', datetime: win.start.toISOString() }, info.full),
+    info.time
+      ? h('p', { class: 'date-time' }, h('span', { class: 'date-time-label' }, 'تبدأ الأمسية'), h('span', { class: 'date-time-value' }, info.time))
+      : h('p', { class: 'date-time' }, h('span', { class: 'date-time-label' }, 'موعد بدء الأمسية'), h('span', { class: 'date-time-value date-time-value--tba' }, 'يُعلن قريبًا')),
+    h('time', { class: 'sr-only', datetime: win.day ?? win.start.toISOString() }, info.full),
   );
 
   return chapter(

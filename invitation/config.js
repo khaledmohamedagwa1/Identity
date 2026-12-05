@@ -17,16 +17,16 @@
 export default {
   couple: {
     groom: {
-      name: '[اسم العريس]',
+      name: 'خالد',
       /** Optional line under the name, e.g. 'نجل السيد/ … حفظه الله'. Leave '' to hide. */
       family: '',
     },
     bride: {
-      name: '[اسم العروس]',
+      name: 'بسملة',
       family: '',
     },
     /** Pressed into the wax seal, e.g. two initials 'م ن' (1 to 3 letters). Empty shows a botanical emblem. */
-    monogram: '',
+    monogram: 'خ ب',
     /**
      * Optional couple photograph, shown inside an arch frame.
      * { src: 'assets/photos/couple.jpg', alt: '…', width: 1200, height: 1500 }
@@ -38,10 +38,12 @@ export default {
   event: {
     title: 'حفل خطوبة',
     /**
-     * Start of the celebration as ISO 8601 WITH the venue's UTC offset,
-     * e.g. '2027-01-15T19:30:00+03:00'. Empty shows "سيُعلن الموعد قريبًا" and hides countdown and calendar.
+     * Start of the celebration as ISO 8601 WITH the venue's UTC offset, e.g. '2026-12-26T19:30:00+02:00'.
+     * A bare date ('2026-12-26') means the time is not announced yet: the time line reads "يُعلن قريبًا",
+     * the countdown runs to the start of that day and calendars get an all-day event.
+     * Empty shows "سيُعلن الموعد قريبًا" and hides countdown and calendar.
      */
-    start: '',
+    start: '2026-12-26', // TODO: add the start time and UTC offset once known
     /** Optional end time (same format). Defaults to start + 3 hours for calendars. */
     end: '',
     /** IANA time zone of the venue, e.g. 'Asia/Riyadh', 'Africa/Cairo', 'Asia/Dubai'. Guests abroad still see venue time. */

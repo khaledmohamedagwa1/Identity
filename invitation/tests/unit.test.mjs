@@ -27,6 +27,20 @@ test('event date is shown in the venue time zone', () => {
   assert.equal(describeEventDate('not a date'), null);
 });
 
+test('a bare date is an all-day event on the same day everywhere', () => {
+  const info = describeEventDate('2026-12-26', 'Pacific/Kiritimati');
+  assert.equal(info.weekday, 'السبت');
+  assert.equal(info.day, '٢٦');
+  assert.equal(info.time, '');
+  const w = eventWindow({ start: '2026-12-26' });
+  assert.equal(w.allDay, true);
+  assert.equal(w.start.getDate(), 26);
+  const ics = buildIcs({ uid: 'u', title: 't', ...w, now: new Date(0) });
+  assert.match(ics, /DTSTART;VALUE=DATE:20261226\r\nDTEND;VALUE=DATE:20261227/);
+  const url = new URL(googleCalendarUrl({ title: 't', ...w }));
+  assert.equal(url.searchParams.get('dates'), '20261226/20261227');
+});
+
 test('schedule clock', () => {
   assert.equal(formatClock('19:30'), '٧:٣٠ م');
   assert.equal(formatClock('00:05'), '١٢:٠٥ ص');

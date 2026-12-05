@@ -8,6 +8,9 @@ const HIJRI_LOCALE = 'ar-SA-u-ca-islamic-umalqura-nu-arab';
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 export const toArabicDigits = (value) => String(value).replace(/[0-9]/g, (d) => ARABIC_DIGITS[Number(d)]);
 
+/** 'YYYY-MM-DD' alone means the day is known but the time is not announced yet. */
+export const isDateOnly = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value ?? '').trim());
+
 export function parseInstant(iso) {
   if (!iso) return null;
   const time = Date.parse(iso);
@@ -22,9 +25,11 @@ function part(parts, type) {
 
 /** Everything the date chapter needs, already in Arabic. */
 export function describeEventDate(iso, timeZone, { hijri = true } = {}) {
-  const date = parseInstant(iso);
+  const dateOnly = isDateOnly(iso);
+  // A bare date is read at noon UTC and formatted in UTC, so it is the same calendar day everywhere.
+  const date = dateOnly ? new Date(`${iso.trim()}T12:00:00Z`) : parseInstant(iso);
   if (!date) return null;
-  const tz = zoneOpt(timeZone);
+  const tz = dateOnly ? { timeZone: 'UTC' } : zoneOpt(timeZone);
   const parts = new Intl.DateTimeFormat(LOCALE, {
     weekday: 'long',
     day: 'numeric',
@@ -33,7 +38,9 @@ export function describeEventDate(iso, timeZone, { hijri = true } = {}) {
     ...tz,
   }).formatToParts(date);
 
-  const time = new Intl.DateTimeFormat(LOCALE, { hour: 'numeric', minute: '2-digit', hour12: true, ...tz })
+  const time = dateOnly
+    ? ''
+    : new Intl.DateTimeFormat(LOCALE, { hour: 'numeric', minute: '2-digit', hour12: true, ...tz })
     .format(date)
     .replace(/‏/g, '');
 

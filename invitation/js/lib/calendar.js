@@ -2,11 +2,17 @@
  * "Add to calendar": a Google Calendar template link and an RFC 5545 .ics file.
  * Pure functions, unit-tested in tests/unit.test.mjs.
  */
-import { parseInstant } from './format.js';
+import { parseInstant, isDateOnly } from './format.js';
 
 const DEFAULT_DURATION_MS = 3 * 60 * 60 * 1000;
 
 export function eventWindow(event) {
+  if (isDateOnly(event?.start)) {
+    // Time not announced: an all-day event. The countdown runs to the start of that day on the guest's clock.
+    const [y, m, d] = event.start.trim().split('-').map(Number);
+    const start = new Date(y, m - 1, d);
+    return { start, end: new Date(y, m - 1, d + 1), allDay: true, day: event.start.trim() };
+  }
   const start = parseInstant(event?.start);
   if (!start) return null;
   const parsedEnd = parseInstant(event.end);
@@ -17,11 +23,19 @@ export function eventWindow(event) {
 /** 2027-01-15T16:30:00.000Z → 20270115T163000Z */
 export const icsStamp = (date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
-export function googleCalendarUrl({ title, start, end, details, location, timeZone }) {
+/** 'YYYY-MM-DD' → { this: 'YYYYMMDD', next: 'YYYYMMDD' } for all-day events. */
+export function dayStamps(day) {
+  const d = new Date(`${day}T00:00:00Z`);
+  const next = new Date(d.getTime() + 864e5);
+  return { first: day.replace(/-/g, ''), next: next.toISOString().slice(0, 10).replace(/-/g, '') };
+}
+
+export function googleCalendarUrl({ title, start, end, details, location, timeZone, day }) {
+  const all = day ? dayStamps(day) : null;
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: title,
-    dates: `${icsStamp(start)}/${icsStamp(end)}`,
+    dates: all ? `${all.first}/${all.next}` : `${icsStamp(start)}/${icsStamp(end)}`,
     details: details ?? '',
     location: location ?? '',
   });
@@ -59,7 +73,8 @@ export function foldIcsLine(line) {
   return out.join('\r\n');
 }
 
-export function buildIcs({ uid, title, start, end, details, location, url, reminderMinutes = 0, now = new Date() }) {
+export function buildIcs({ uid, title, start, end, day, details, location, url, reminderMinutes = 0, now = new Date() }) {
+  const all = day ? dayStamps(day) : null;
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -69,8 +84,8 @@ export function buildIcs({ uid, title, start, end, details, location, url, remin
     'BEGIN:VEVENT',
     `UID:${uid}`,
     `DTSTAMP:${icsStamp(now)}`,
-    `DTSTART:${icsStamp(start)}`,
-    `DTEND:${icsStamp(end)}`,
+    all ? `DTSTART;VALUE=DATE:${all.first}` : `DTSTART:${icsStamp(start)}`,
+    all ? `DTEND;VALUE=DATE:${all.next}` : `DTEND:${icsStamp(end)}`,
     `SUMMARY:${escapeIcsText(title)}`,
   ];
   if (details) lines.push(`DESCRIPTION:${escapeIcsText(details)}`);
